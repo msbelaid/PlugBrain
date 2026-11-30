@@ -1,6 +1,6 @@
 # Privacy Policy – PlugBrain
 
-**Last updated:** October 2, 2025
+**Last updated:** November 30, 2026
 
 **PlugBrain** blocks apps and uses math challenges to reduce screen time.
 
@@ -29,8 +29,15 @@ Some permissions are required **only to ensure the proper functionality** of the
 
 ## 3. Local Data Usage
 
-PlugBrain may store user preferences **locally** (such as selected blocked apps).
-This data never leaves the device and can be deleted by uninstalling the app.
+PlugBrain stores only its own settings **locally**, on your device:
+
+- the apps you chose to block,
+- how often to show a challenge, the minimum and current difficulty, and whether blocking is on,
+- the times of the last challenge, block and unblock, used to adjust the difficulty.
+
+None of this identifies you. It never leaves the device, except through Android's own backup if you turned it on, and it is deleted when you clear the app's data or uninstall it.
+
+Usage time of the selected apps is read from Android when needed and is not stored or shared by PlugBrain.
 
 ---
 
@@ -47,14 +54,20 @@ We are committed to protecting user privacy. Since PlugBrain does not collect or
 
 ---
 
-## 6. Policy Changes
+## 6. Children
+
+PlugBrain is suitable for all ages and is used by students. Because it collects no personal data from anyone, it collects none from children. It has no chat, sharing or contact between users.
+
+---
+
+## 7. Policy Changes
 
 Any changes to this privacy policy will be posted on this page.
 Users will be notified through an app update if significant changes are made.
 
 ---
 
-## 7. Contact
+## 8. Contact
 
 For any questions regarding this privacy policy, feel free to contact us:
 contact@plugbrain.app

@@ -1,6 +1,8 @@
 # Contributing to PlugBrain!
 PlugBrain is a free and open-source project. Since the app does not collect user data, your feedback and contributions are especially valuable.  
 
+Everyone taking part in PlugBrain's issues, discussions and pull requests follows our [Code of Conduct](CODE_OF_CONDUCT.md).
+
 There are many ways you can help:  
 
 ---
@@ -35,6 +37,20 @@ You can open an issue to:
 ## Working on an Issue
 - Check the [Issues](../../issues) tab for open tickets.  
 - Comment on the ticket to let others know you're working on it.  
+
+---
+
+## Build from source
+You need JDK 17 and the Android SDK (Android Studio installs both). Android 9 (API 28) or newer runs the app.
+
+```bash
+git clone https://github.com/msbelaid/PlugBrain.git
+cd PlugBrain
+./gradlew assembleDebug      # APK in app/build/outputs/apk/debug/
+./gradlew installDebug       # install on a connected device or emulator
+```
+
+Or open the folder in Android Studio and press Run. The app has no backend, API keys or accounts to set up.
 
 ---
 
