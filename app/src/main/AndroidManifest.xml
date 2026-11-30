@@ -12,6 +12,13 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- PlugBrain never uses the network (README, privacy policy, Play Data safety). This drops
+         INTERNET even when a library asks for it. CI also checks the APK's full permission list
+         against app/release-permissions.txt. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+
     <application
         android:name=".MainApplication"
         android:allowBackup="true"
