@@ -160,3 +160,7 @@ UI design by [@HichemDahaoui](https://github.com/HichemDahaoui). Logo by [@travi
 ## License
 
 PlugBrain is free software, released under the [GNU General Public License v3.0](LICENSE).
+
+Copyright © 2025-2026 Mohammed Said Belaid and the [PlugBrain contributors](https://github.com/msbelaid/PlugBrain/graphs/contributors). Mohammed Said Belaid owns and maintains the project and the PlugBrain name and logo. Contributions are accepted under the same license.
+
+Everyone in the community follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security issue, see [SECURITY.md](SECURITY.md).
