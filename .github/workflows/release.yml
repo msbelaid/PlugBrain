@@ -17,7 +17,9 @@ jobs:
       contents: read
       pull-requests: read
       security-events: write
-    secrets: inherit
+    # Only the secret CI uses; the signing and Play secrets stay with the jobs below.
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   sign_and_release:
     needs: ci

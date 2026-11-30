@@ -2,8 +2,11 @@ name: APK size
 
 # Runs after PlugBrain CI with the base repository's token, so pull requests from forks get the
 # comment too. Only the size number is read from the pull request's run, never its code.
+# workflow_run is deliberate, and safe here: this workflow never checks out or runs the pull request's
+# code, the APK size is checked to be a plain number before use, and the branch name only reaches the
+# shell through an environment variable, quoted.
 on:
-  workflow_run:
+  workflow_run:  # zizmor: ignore[dangerous-triggers]
     workflows: [PlugBrain CI]
     types: [completed]
 
