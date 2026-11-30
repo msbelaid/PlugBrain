@@ -162,6 +162,22 @@ jobs:
           name: apk-size
           path: apk-size.txt
 
+      # PlugBrain promises no network access (README, privacy policy, Play Data safety), and a library
+      # can add a permission without anyone noticing. app/release-permissions.txt is the allowed list.
+      - name: Check APK permissions
+        run: |
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)
+          [ -n "$aapt2" ] || { echo "::error::aapt2 not found in $ANDROID_HOME/build-tools"; exit 1; }
+          "$aapt2" dump permissions app/build/outputs/apk/release/app-release.apk \
+            | sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p" | LC_ALL=C sort > apk-permissions.txt
+          grep -v -e '^#' -e '^$' app/release-permissions.txt | LC_ALL=C sort > allowed-permissions.txt
+          if ! diff -u allowed-permissions.txt apk-permissions.txt; then
+            echo "::error::The release APK's permissions differ from app/release-permissions.txt (diff above: + new in the APK, - gone). If the change is intended, update that file in this PR, and check the README, privacy policy and Play Data safety form still hold."
+            exit 1
+          fi
+          echo "Permissions match app/release-permissions.txt:"
+          cat apk-permissions.txt
+
       # Debug build shows debug-only UI (e.g. the difficulty label) and installs
       # alongside the release app thanks to the ".debug" applicationId suffix.
       - name: Build debug APK
