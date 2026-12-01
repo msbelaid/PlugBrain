@@ -26,11 +26,14 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
+# Every job has a timeout of about three times its usual length on a cold cache, so a hung Gradle
+# daemon or emulator fails in minutes instead of running for GitHub's default of 6 hours.
 jobs:
   # Tells the UI Tests job whether a pull request touches anything besides docs and store
   # metadata. Pushes and release tags always count as code changes.
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pull-requests: read
     outputs:
@@ -55,6 +58,7 @@ jobs:
 
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -67,6 +71,7 @@ jobs:
 
   detekt:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: lint
     permissions:
       contents: read
@@ -99,6 +104,7 @@ jobs:
   android-lint:
     name: Android Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: lint
     permissions:
       contents: read
@@ -135,6 +141,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -195,6 +202,7 @@ jobs:
     needs: build
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       actions: read
       pull-requests: read
@@ -237,6 +245,7 @@ jobs:
     name: Unit Tests
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -276,6 +285,7 @@ jobs:
     name: Screenshot Tests (Paparazzi)
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repo
@@ -311,6 +321,7 @@ jobs:
     # on the pull request, so merges to master skip it too.
     if: needs.changes.outputs.code == 'true' && (github.event_name != 'push' || github.ref != 'refs/heads/master')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL: 5
     # Android 11 and Android 14: permission screens, split screen and recents behave differently

@@ -18,6 +18,7 @@ jobs:
   size:
     name: PR size
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       MAX_LINES: 300
     steps:
