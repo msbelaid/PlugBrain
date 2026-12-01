@@ -1,0 +1,12 @@
+# Permissions the release APK asks for (uses-permission in the merged manifest), one per line.
+# The build job in CI fails when the APK's list differs from this file, so a new permission,
+# often pulled in by a library, is always a deliberate change made in the same PR.
+# PlugBrain has no INTERNET permission: the README, privacy policy and Play Data safety form say so.
+# When you change this list, check those three still hold.
+android.permission.FOREGROUND_SERVICE
+android.permission.PACKAGE_USAGE_STATS
+android.permission.QUERY_ALL_PACKAGES
+android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+android.permission.SYSTEM_ALERT_WINDOW
+# Added by androidx.core for receivers registered as not exported; only this app holds it.
+app.plugbrain.android.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
