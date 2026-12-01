@@ -387,3 +387,50 @@ jobs:
             **/build/reports/androidTests/
             **/build/outputs/androidTest-results/
             **/build/outputs/connected_android_test_additional_output/
+
+  # F-Droid builds PlugBrain from source on its own servers and refuses non-free code (Google Play
+  # services, Firebase, tracking libraries) and prebuilt binaries. Its scanner runs here on the weekly
+  # run, on release tags and on manual runs, so a problem shows up before F-Droid's builder finds it
+  # days after a tag.
+  fdroid-scanner:
+    name: F-Droid scanner
+    needs: build
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FDROIDSERVER_VERSION: '2.4.6'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install fdroidserver
+        run: pipx install "fdroidserver==$FDROIDSERVER_VERSION"
+
+      # The scanner reads metadata/<app id>.yml and the source in build/<app id>. With no builds in the
+      # metadata it scans the source as it is, and, like F-Droid's builder, deletes the Gradle wrapper.
+      # --refresh fetches F-Droid's latest list of non-free libraries.
+      - name: Scan the source
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p metadata build
+          echo "License: GPL-3.0-only" > metadata/app.plugbrain.android.yml
+          ln -s "$GITHUB_WORKSPACE" build/app.plugbrain.android
+          fdroid scanner --refresh app.plugbrain.android 2>&1 | tee scan.log
+          # A source scan always exits 0; it prints "N problems found" only when it finds some.
+          if grep -q "problems found" scan.log; then
+            echo "::error::The F-Droid scanner found problems in the source, see the log above."
+            exit 1
+          fi
+
+      - name: Download the release APK
+        uses: actions/download-artifact@v8
+        with:
+          name: plugbrain-release-test-signed-apk
+          path: apk
+
+      # Looks for non-free classes inside the APK itself, e.g. ones a dependency pulls in.
+      - name: Scan the release APK
+        run: fdroid scanner --refresh --exit-code -v apk/app-release.apk
