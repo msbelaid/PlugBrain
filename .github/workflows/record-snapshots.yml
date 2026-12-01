@@ -32,6 +32,9 @@ jobs:
         run: ./gradlew :app:recordPaparazziDebug :designsystem:recordPaparazziDebug
 
       - name: Commit and push updated snapshots
+        # The branch name goes through an environment variable, never straight into the script.
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
           git add --all app/src/test/snapshots designsystem/src/test/snapshots
           if git diff --cached --quiet; then
@@ -41,4 +44,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: record Paparazzi snapshots"
-          git push origin HEAD:${{ github.ref_name }}
+          git push origin "HEAD:refs/heads/$BRANCH"

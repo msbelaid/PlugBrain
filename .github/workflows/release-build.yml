@@ -13,6 +13,9 @@ on:
     - cron: '0 4 * * 1'
   # release.yml runs this whole pipeline on v* tags before it signs the release.
   workflow_call:
+    secrets:
+      CODECOV_TOKEN:
+        required: false
 
 permissions:
   contents: read
