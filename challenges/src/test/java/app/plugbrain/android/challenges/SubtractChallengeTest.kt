@@ -10,6 +10,7 @@ import app.plugbrain.android.challenges.substraction.SubtractTwoDigitsChallenge
 import app.plugbrain.android.challenges.substraction.SubtractTwoDigitsNoBorrowChallenge
 import app.plugbrain.android.challenges.substraction.SubtractTwoFromOneDigitChallenge
 import app.plugbrain.android.challenges.substraction.SubtractUnderFiveChallenge
+import app.plugbrain.android.challenges.substraction.SubtractZeroOrOneChallenge
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -38,6 +39,20 @@ class SubtractChallengeTest {
             assertEquals(0, challenge.difficultyLevel)
             assertTrue(a in 1..9, "$a should be in 1..9")
             assertTrue(b == 0, "$b should be 0!")
+        }
+    }
+
+    @Test
+    fun `test subtract zero or one`() {
+        repeat(100) {
+            val challenge = SubtractZeroOrOneChallenge()
+            val a = challenge.operand1
+            val b = challenge.operand2
+            assertEquals(0, challenge.difficultyLevel)
+            assertTrue(a in 2..9, "$a should be in 2..9")
+            assertTrue(b in 0..1, "$b should be 0 or 1")
+            assertTrue(challenge.checkAnswer(a - b), "check answer is not correct")
+            assertFalse(challenge.checkAnswer(a - b + 1), "check answer is not correct")
         }
     }
 

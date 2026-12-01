@@ -5,6 +5,7 @@ import app.plugbrain.android.challenges.addition.AdditionFiveDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionFourDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionOneAndTwoDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionPlusZeroOrOneChallenge
+import app.plugbrain.android.challenges.addition.AdditionSmallDoublesChallenge
 import app.plugbrain.android.challenges.addition.AdditionThreeDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionTwoDigitsCarryFreeChallenge
 import app.plugbrain.android.challenges.addition.AdditionTwoDigitsWithCarryChallenge
@@ -68,6 +69,7 @@ import app.plugbrain.android.challenges.substraction.SubtractTwoDigitsChallenge
 import app.plugbrain.android.challenges.substraction.SubtractTwoDigitsNoBorrowChallenge
 import app.plugbrain.android.challenges.substraction.SubtractTwoFromOneDigitChallenge
 import app.plugbrain.android.challenges.substraction.SubtractUnderFiveChallenge
+import app.plugbrain.android.challenges.substraction.SubtractZeroOrOneChallenge
 import app.plugbrain.android.challenges.threenumbers.ThreeSingleDigitsPlusChallenge
 import app.plugbrain.android.challenges.threenumbers.ThreeSingleDigitsPlusMinusChallenge
 import app.plugbrain.android.challenges.threenumbers.ThreeTwoDigitsPlusMinusChallenge
@@ -76,6 +78,7 @@ import org.koin.dsl.module
 
 val challengesModule = module {
   factory { AdditionPlusZeroOrOneChallenge() } bind Challenge::class
+  factory { AdditionSmallDoublesChallenge() } bind Challenge::class
   factory { AdditionUnderFiveChallenge() } bind Challenge::class
   factory { AdditionUnderTenChallenge() } bind Challenge::class
   factory { AdditionOneAndTwoDigitsChallenge() } bind Challenge::class
@@ -87,6 +90,7 @@ val challengesModule = module {
 
   factory { SubtractFromZeroChallenge() } bind Challenge::class
   factory { SubtractFromSelfChallenge() } bind Challenge::class
+  factory { SubtractZeroOrOneChallenge() } bind Challenge::class
   factory { SubtractUnderFiveChallenge() } bind Challenge::class
   factory { SubtractOneDigitChallenge() } bind Challenge::class
   factory { SubtractTwoFromOneDigitChallenge() } bind Challenge::class
