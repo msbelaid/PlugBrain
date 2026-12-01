@@ -387,3 +387,65 @@ jobs:
             **/build/reports/androidTests/
             **/build/outputs/androidTest-results/
             **/build/outputs/connected_android_test_additional_output/
+
+  # F-Droid builds PlugBrain from source on its own servers and refuses non-free code (Google Play
+  # services, Firebase, tracking libraries) and prebuilt binaries. Its scanner runs here on the weekly
+  # run, on release tags and on manual runs, so a problem shows up before F-Droid's builder finds it
+  # days after a tag.
+  fdroid-scanner:
+    name: F-Droid scanner
+    needs: build
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FDROIDSERVER_VERSION: '2.4.6'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install fdroidserver
+        run: pipx install "fdroidserver==$FDROIDSERVER_VERSION"
+
+      # The scanner reads an F-Droid style folder: metadata/<app id>.yml, and the source in
+      # build/<app id>. With no builds listed in the metadata it scans the source as it is. Like
+      # F-Droid's builder it deletes the Gradle wrapper, which is fine since nothing builds after it.
+      # --exit-code is ignored for source scans, so the JSON report decides.
+      - name: Scan the source
+        run: |
+          work="$RUNNER_TEMP/fdroid"
+          mkdir -p "$work/metadata" "$work/build"
+          printf 'License: GPL-3.0-only\nRepoType: git\nRepo: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" \
+            > "$work/metadata/app.plugbrain.android.yml"
+          ln -s "$GITHUB_WORKSPACE" "$work/build/app.plugbrain.android"
+          cd "$work"
+          # --refresh fetches the latest signatures of non-free libraries from F-Droid.
+          fdroid scanner --refresh --json app.plugbrain.android > scan.json
+          python3 - scan.json <<'PY'
+          import json, os, sys
+          report = json.load(open(sys.argv[1])).get("app.plugbrain.android", {})
+          if not report:
+              sys.exit("::error::The F-Droid scanner produced no report for app.plugbrain.android; see the log above.")
+          problems = [(kind, msg) for result in report.values() for kind in ("errors", "warnings")
+                      for msg, *_ in result.get(kind, [])]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"### F-Droid scanner, source: {len(problems)} problem(s)\n\n")
+              for kind, msg in problems:
+                  summary.write(f"- {kind[:-1]}: {msg}\n")
+          for kind, msg in problems:
+              print(f"::error::F-Droid scanner {kind[:-1]}: {msg}")
+          print(f"{len(problems)} problem(s) in the source")
+          sys.exit(1 if problems else 0)
+          PY
+
+      - name: Download the release APK
+        uses: actions/download-artifact@v8
+        with:
+          name: plugbrain-release-test-signed-apk
+          path: apk
+
+      # Looks for non-free classes inside the APK itself, e.g. ones a dependency pulls in.
+      - name: Scan the release APK
+        run: fdroid scanner --refresh --exit-code -v apk/app-release.apk
