@@ -24,6 +24,7 @@ jobs:
   sign_and_release:
     needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
 
@@ -80,6 +81,7 @@ jobs:
     name: Play internal track
     needs: sign_and_release
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     env:

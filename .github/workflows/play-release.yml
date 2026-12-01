@@ -45,6 +45,7 @@ jobs:
   play:
     name: ${{ inputs.action }} ${{ inputs.action == 'promote' && format('{0} to ', inputs.from_track) || '' }}${{ !contains(fromJSON('["validate","listing"]'), inputs.action) && inputs.track || '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: ${{ inputs.action == 'validate' && 'play-validate' || inputs.action == 'listing' && 'play-production' || format('play-{0}', inputs.track) }}
     env:
       PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
