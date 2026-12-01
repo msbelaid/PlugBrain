@@ -409,36 +409,21 @@ jobs:
       - name: Install fdroidserver
         run: pipx install "fdroidserver==$FDROIDSERVER_VERSION"
 
-      # The scanner reads an F-Droid style folder: metadata/<app id>.yml, and the source in
-      # build/<app id>. With no builds listed in the metadata it scans the source as it is. Like
-      # F-Droid's builder it deletes the Gradle wrapper, which is fine since nothing builds after it.
-      # --exit-code is ignored for source scans, so the JSON report decides.
+      # The scanner reads metadata/<app id>.yml and the source in build/<app id>. With no builds in the
+      # metadata it scans the source as it is, and, like F-Droid's builder, deletes the Gradle wrapper.
+      # --refresh fetches F-Droid's latest list of non-free libraries.
       - name: Scan the source
+        working-directory: ${{ runner.temp }}
         run: |
-          work="$RUNNER_TEMP/fdroid"
-          mkdir -p "$work/metadata" "$work/build"
-          printf 'License: GPL-3.0-only\nRepoType: git\nRepo: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" \
-            > "$work/metadata/app.plugbrain.android.yml"
-          ln -s "$GITHUB_WORKSPACE" "$work/build/app.plugbrain.android"
-          cd "$work"
-          # --refresh fetches the latest signatures of non-free libraries from F-Droid.
-          fdroid scanner --refresh --json app.plugbrain.android > scan.json
-          python3 - scan.json <<'PY'
-          import json, os, sys
-          report = json.load(open(sys.argv[1])).get("app.plugbrain.android", {})
-          if not report:
-              sys.exit("::error::The F-Droid scanner produced no report for app.plugbrain.android; see the log above.")
-          problems = [(kind, msg) for result in report.values() for kind in ("errors", "warnings")
-                      for msg, *_ in result.get(kind, [])]
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-              summary.write(f"### F-Droid scanner, source: {len(problems)} problem(s)\n\n")
-              for kind, msg in problems:
-                  summary.write(f"- {kind[:-1]}: {msg}\n")
-          for kind, msg in problems:
-              print(f"::error::F-Droid scanner {kind[:-1]}: {msg}")
-          print(f"{len(problems)} problem(s) in the source")
-          sys.exit(1 if problems else 0)
-          PY
+          mkdir -p metadata build
+          echo "License: GPL-3.0-only" > metadata/app.plugbrain.android.yml
+          ln -s "$GITHUB_WORKSPACE" build/app.plugbrain.android
+          fdroid scanner --refresh app.plugbrain.android 2>&1 | tee scan.log
+          # A source scan always exits 0; it prints "N problems found" only when it finds some.
+          if grep -q "problems found" scan.log; then
+            echo "::error::The F-Droid scanner found problems in the source, see the log above."
+            exit 1
+          fi
 
       - name: Download the release APK
         uses: actions/download-artifact@v8
