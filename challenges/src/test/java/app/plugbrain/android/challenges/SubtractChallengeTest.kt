@@ -2,7 +2,6 @@ package app.plugbrain.android.challenges
 
 import app.plugbrain.android.challenges.substraction.SubtractFourDigitsChallenge
 import app.plugbrain.android.challenges.substraction.SubtractFromSelfChallenge
-import app.plugbrain.android.challenges.substraction.SubtractFromZeroChallenge
 import app.plugbrain.android.challenges.substraction.SubtractOneDigitChallenge
 import app.plugbrain.android.challenges.substraction.SubtractThreeDigitsChallenge
 import app.plugbrain.android.challenges.substraction.SubtractThreeFromTwoDigitsChallenge
@@ -27,18 +26,6 @@ class SubtractChallengeTest {
             assertTrue(a == b, "$a should equals $b")
             assertTrue(a in 1..9, "$a should be in 1..9")
             assertTrue(b in 1..9, "$b should be in 1..9")
-        }
-    }
-
-    @Test
-    fun `test subtract from zero`() {
-        repeat(10) {
-            val challenge = SubtractFromZeroChallenge()
-            val a = challenge.operand1
-            val b = challenge.operand2
-            assertEquals(0, challenge.difficultyLevel)
-            assertTrue(a in 1..9, "$a should be in 1..9")
-            assertTrue(b == 0, "$b should be 0!")
         }
     }
 

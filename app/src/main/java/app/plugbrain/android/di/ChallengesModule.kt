@@ -61,7 +61,6 @@ import app.plugbrain.android.challenges.square.SquareRootChallengeElevenThroughT
 import app.plugbrain.android.challenges.square.SquareRootChallengeTwoThroughTen
 import app.plugbrain.android.challenges.substraction.SubtractFourDigitsChallenge
 import app.plugbrain.android.challenges.substraction.SubtractFromSelfChallenge
-import app.plugbrain.android.challenges.substraction.SubtractFromZeroChallenge
 import app.plugbrain.android.challenges.substraction.SubtractOneDigitChallenge
 import app.plugbrain.android.challenges.substraction.SubtractThreeDigitsChallenge
 import app.plugbrain.android.challenges.substraction.SubtractThreeFromTwoDigitsChallenge
@@ -88,7 +87,6 @@ val challengesModule = module {
   factory { AdditionFourDigitsChallenge() } bind Challenge::class
   factory { AdditionFiveDigitsChallenge() } bind Challenge::class
 
-  factory { SubtractFromZeroChallenge() } bind Challenge::class
   factory { SubtractFromSelfChallenge() } bind Challenge::class
   factory { SubtractZeroOrOneChallenge() } bind Challenge::class
   factory { SubtractUnderFiveChallenge() } bind Challenge::class
