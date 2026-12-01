@@ -1,7 +1,7 @@
 # Codecov settings: https://docs.codecov.com/docs/codecovyml-reference
 # The coverage floor is enforced by koverVerify in the Unit Tests job (see build.gradle.kts), so
-# Codecov only reports. CI doesn't run on master pushes, so Codecov has no base coverage to compare
-# a PR's total against.
+# Codecov only reports. CI also runs on master pushes, so the PR comment compares each PR with the
+# master coverage it is based on.
 coverage:
   status:
     project:
