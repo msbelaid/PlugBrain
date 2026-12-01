@@ -34,21 +34,21 @@ class MultiplicationShortcutsChallengeTest {
 
     @Test
     fun `test single digit by ninety nine`() {
-        repeat(10) {
+        repeat(100) {
             val challenge = MultiplicationSingleDigitByNinetyNineChallenge()
             assertEquals(8, challenge.difficultyLevel)
             assertEquals(99, challenge.operand2)
-            assertTrue(challenge.operand1 in 2..9, "${challenge.operand1} is not in 2..9")
+            assertTrue(challenge.operand1 in 3..9, "${challenge.operand1} is not in 3..9")
             assertTrue(challenge.checkAnswer(challenge.operand1 * challenge.operand2))
         }
     }
 
     @Test
     fun `test single digit by number ending in nine`() {
-        repeat(20) {
+        repeat(100) {
             val challenge = MultiplicationSingleDigitByNumberEndingInNineChallenge()
             assertEquals(8, challenge.difficultyLevel)
-            assertTrue(challenge.operand1 in 2..9, "${challenge.operand1} is not in 2..9")
+            assertTrue(challenge.operand1 in 3..9, "${challenge.operand1} is not in 3..9")
             assertTrue(challenge.operand2 % 10 == 9, "${challenge.operand2} does not end in 9")
             assertTrue(challenge.operand2 in 19..99, "${challenge.operand2} is not in 19..99")
             assertTrue(challenge.checkAnswer(challenge.operand1 * challenge.operand2))
