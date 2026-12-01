@@ -4,8 +4,14 @@ name: Store screenshots
 # commits them to fastlane/metadata/android/<locale>/images/phoneScreenshots (plain, for F-Droid and
 # IzzyOnDroid) and fastlane/play-images/<locale>/phoneScreenshots (framed with a caption, for Google Play). Runs on the branch picked in "Run workflow",
 # and on pushes to other branches that change the screenshot test, so they land with the PR.
+# On master (the weekly run, or "Run workflow" on master) it only checks: it fails when the committed
+# screenshots no longer match the app, e.g. after a UI or translation change, since master can't take
+# a direct push. Then run it on a branch to update them.
 on:
   workflow_dispatch:
+  # Mondays 05:00 UTC, after the weekly CI run.
+  schedule:
+    - cron: '0 5 * * 1'
   push:
     branches-ignore:
       - master
@@ -67,7 +73,19 @@ jobs:
           git checkout -- app/src/test/snapshots
           git clean -fdq app/src/test/snapshots
 
+      - name: Check screenshots are up to date
+        if: github.ref_name == 'master'
+        run: |
+          git add --all fastlane/metadata/android fastlane/play-images
+          if ! git diff --cached --quiet; then
+            git diff --cached --stat
+            echo "::error::The store screenshots on master are out of date (files above). Run the Store screenshots workflow on a branch and merge the commit it adds."
+            exit 1
+          fi
+          echo "Screenshots are up to date."
+
       - name: Commit and push screenshots
+        if: github.ref_name != 'master'
         # The branch name goes through an environment variable, never straight into the script.
         env:
           BRANCH: ${{ github.ref_name }}
