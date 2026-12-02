@@ -4,6 +4,7 @@ import app.plugbrain.android.challenges.addition.AdditionFiveDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionFourDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionOneAndTwoDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionPlusZeroOrOneChallenge
+import app.plugbrain.android.challenges.addition.AdditionSmallDoublesChallenge
 import app.plugbrain.android.challenges.addition.AdditionThreeDigitsChallenge
 import app.plugbrain.android.challenges.addition.AdditionTwoDigitsCarryFreeChallenge
 import app.plugbrain.android.challenges.addition.AdditionTwoDigitsWithCarryChallenge
@@ -24,6 +25,20 @@ class AdditionChallengeTest {
             assertEquals(0, challenge.difficultyLevel)
             assertTrue(a in 1..9, "$a is not in 1..9")
             assertTrue(b in 0..1, "$b is not in {0, 1}")
+        }
+    }
+
+    @Test
+    fun `test small doubles`() {
+        repeat(100) {
+            val challenge = AdditionSmallDoublesChallenge()
+            val a = challenge.operand1
+            val b = challenge.operand2
+            assertEquals(0, challenge.difficultyLevel)
+            assertEquals(a, b, "$a and $b should be equal")
+            assertTrue(a in 1..4, "$a is not in 1..4")
+            assertTrue(challenge.checkAnswer(a + a), "check answer is not correct")
+            assertFalse(challenge.checkAnswer(a + a + 1), "check answer is not correct")
         }
     }
 
