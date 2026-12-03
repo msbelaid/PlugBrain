@@ -54,9 +54,8 @@ class ArithChallengeViewModelTest {
         dataStore = rule.dataStore
         val factory = ChallengeFactory((0..MAX_DIFFICULTY).map { level -> { LevelChallenge(level) } })
         val repository = MathChallengeRepository(dataStore, factory)
-        viewModel = rule.cleared(
-            ArithChallengeViewModel(dataStore, repository, { now }, MainSafeUsageStats(usage, Dispatchers.Unconfined)),
-        )
+        val usageStats = MainSafeUsageStats(usage, Dispatchers.Unconfined)
+        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, { now }, usageStats))
         runBlocking<Unit> {
             dataStore.edit {
                 it[BLOCK_INTERVAL_KEY] = BLOCK_INTERVAL
