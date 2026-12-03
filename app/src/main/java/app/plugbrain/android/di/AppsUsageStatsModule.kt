@@ -1,6 +1,7 @@
 package app.plugbrain.android.di
 
 import app.plugbrain.android.appsusage.AppsUsageStats
+import app.plugbrain.android.appsusage.MainSafeUsageStats
 import app.plugbrain.android.appsusage.SystemAppsUsageStats
 import app.plugbrain.android.blocking.UsageLimit
 import app.plugbrain.android.blocking.UsageSource
@@ -15,4 +16,6 @@ val appsUsageModule = module {
     UsageSource { packages, from, to -> appsUsageStats.getTotalAppsUsageDuration(from, to, packages) }
   }
   factory { UsageLimit(get()) }
+  // A factory, so UI tests that swap AppsUsageStats get their fake here too.
+  factory { MainSafeUsageStats(get()) }
 }

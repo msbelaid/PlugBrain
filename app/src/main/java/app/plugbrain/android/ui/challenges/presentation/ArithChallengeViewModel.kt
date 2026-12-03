@@ -4,8 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.plugbrain.android.appsusage.MainSafeUsageStats
 import app.plugbrain.android.blocking.DifficultyDecay
-import app.plugbrain.android.blocking.UsageSource
 import app.plugbrain.android.challenges.Challenge
 import app.plugbrain.android.datastore.DEFAULT_BLOCK_INTERVAL
 import app.plugbrain.android.datastore.decrementProgressiveDifficulty
@@ -17,7 +17,6 @@ import app.plugbrain.android.datastore.setLastUnblockTime
 import app.plugbrain.android.datastore.updateBlockAppsToggle
 import app.plugbrain.android.repository.MathChallengeRepository
 import app.plugbrain.android.util.Clock
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,13 +25,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class ArithChallengeViewModel(
   private val dataStore: DataStore<Preferences>,
   private val mathChallengeRepository: MathChallengeRepository,
   private val clock: Clock,
-  private val usageSource: UsageSource,
+  private val usageStats: MainSafeUsageStats,
 ) : ViewModel() {
   private val _challenge: MutableStateFlow<Challenge?> = MutableStateFlow(null)
   val challenge: StateFlow<Challenge?> = _challenge
@@ -69,11 +67,8 @@ class ArithChallengeViewModel(
 
     val now = clock.now()
     // Time spent in blocked apps is not time away, so it must not lower the level (#314).
-    // Usage stats are read from the system, so keep that off the main thread.
     val minutesInBlockedApps = timestamps.lastChallenge?.let { lastChallenge ->
-      withContext(Dispatchers.IO) {
-        usageSource.minutesUsed(settings.distractiveApps, from = lastChallenge, to = now)
-      }
+      usageStats.totalMinutes(startTime = lastChallenge, endTime = now, packages = settings.distractiveApps)
     } ?: 0L
     val levels = DifficultyDecay.levelsToDrop(
       lastChallenge = timestamps.lastChallenge,

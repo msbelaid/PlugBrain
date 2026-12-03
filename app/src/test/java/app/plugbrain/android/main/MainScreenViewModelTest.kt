@@ -1,6 +1,7 @@
 package app.plugbrain.android.main
 
 import app.plugbrain.android.appsusage.InstalledAppsRepository
+import app.plugbrain.android.appsusage.MainSafeUsageStats
 import app.plugbrain.android.appsusage.model.InstalledApp
 import app.plugbrain.android.datastore.addDistractiveApp
 import app.plugbrain.android.datastore.setBlockInterval
@@ -17,6 +18,7 @@ import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.MainScreenViewModel
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -63,7 +65,8 @@ class MainScreenViewModelTest {
                         on { getPermissions() } doReturn permissions
                     },
                 dataStore = rule.dataStore,
-                appsUsageStats = usage,
+                // Unconfined: reads stay on the test thread, as before.
+                usageStats = MainSafeUsageStats(usage, Dispatchers.Unconfined),
                 challengeFactory = levelChallengeFactory(MAX_LEVEL),
             ),
         )
