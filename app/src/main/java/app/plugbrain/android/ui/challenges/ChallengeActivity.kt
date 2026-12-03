@@ -23,11 +23,17 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 class ChallengeActivity : ComponentActivity() {
   private val challengeViewModel: ArithChallengeViewModel by viewModel()
   private val clock: Clock by inject()
+  private val audioFocus by lazy { ChallengeAudioFocus(this) }
 
   override fun onResume() {
     super.onResume()
     // Opened straight into a split pane: the blocked app may be in the other one.
-    if (isInMultiWindowMode) leaveSplitScreen() else isCoveringScreen = true
+    if (isInMultiWindowMode) {
+      leaveSplitScreen()
+    } else {
+      isCoveringScreen = true
+      audioFocus.hold()
+    }
   }
 
   companion object {
@@ -53,6 +59,7 @@ class ChallengeActivity : ComponentActivity() {
 
   override fun onPause() {
     super.onPause()
+    audioFocus.release()
     if (isCoveringScreen) leftScreenAt = clock.now()
     isCoveringScreen = false
   }
