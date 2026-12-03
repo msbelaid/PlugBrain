@@ -43,7 +43,8 @@ class MainSafeUsageStatsTest {
 
             assertEquals(7L, minutes)
             assertEquals(Triple(1L, 2L, setOf("app")), stats.asked)
-            assertEquals("usage-reads", stats.readOnThread)
+            // Coroutine debug mode adds " @coroutine#N" to the thread name.
+            assertEquals("usage-reads", stats.readOnThread?.substringBefore(" @"))
         } finally {
             dispatcher.close()
         }
