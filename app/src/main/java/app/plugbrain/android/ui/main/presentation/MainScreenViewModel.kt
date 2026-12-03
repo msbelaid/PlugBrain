@@ -4,8 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.appsusage.InstalledAppsRepository
+import app.plugbrain.android.appsusage.MainSafeUsageStats
 import app.plugbrain.android.blocking.usageCountedSince
 import app.plugbrain.android.challenges.factory.ChallengeFactory
 import app.plugbrain.android.datastore.getBlockAppsToggle
@@ -32,7 +32,7 @@ class MainScreenViewModel(
   private val installedAppsRepository: InstalledAppsRepository,
   private val permissionsRepository: PermissionsRepository,
   private val dataStore: DataStore<Preferences>,
-  private val appsUsageStats: AppsUsageStats,
+  private val usageStats: MainSafeUsageStats,
   private val challengeFactory: ChallengeFactory,
 ) : ViewModel() {
   private val _mainScreenState: MutableStateFlow<MainScreenState?> = MutableStateFlow(null)
@@ -62,10 +62,10 @@ class MainScreenViewModel(
         installedAppsRepository.getInstalledApps(),
       ) { permissions, settings, timestamps, isBlocked, installedApps ->
         val now = System.currentTimeMillis()
-        val usedMinutes = appsUsageStats.getTotalAppsUsageDuration(
+        val usedMinutes = usageStats.totalMinutes(
           startTime = usageCountedSince(timestamps.lastBlock, timestamps.lastUnblock, now),
           endTime = now,
-          filterPackages = settings.distractiveApps,
+          packages = settings.distractiveApps,
         )
         MainScreenState(
           status = dashboardStatus(

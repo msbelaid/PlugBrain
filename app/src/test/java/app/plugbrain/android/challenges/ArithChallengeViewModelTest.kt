@@ -3,7 +3,7 @@ package app.plugbrain.android.challenges
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import app.plugbrain.android.blocking.UsageSource
+import app.plugbrain.android.appsusage.MainSafeUsageStats
 import app.plugbrain.android.challenges.factory.ChallengeFactory
 import app.plugbrain.android.datastore.BLOCKED_APPS_KEY
 import app.plugbrain.android.datastore.BLOCK_APPS_TOGGLE_KEY
@@ -15,9 +15,11 @@ import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.setLastChallengeTime
 import app.plugbrain.android.repository.MathChallengeRepository
+import app.plugbrain.android.testing.RecordingAppsUsageStats
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -44,16 +46,17 @@ class ArithChallengeViewModelTest {
     private lateinit var viewModel: ArithChallengeViewModel
     private var now = NOW
 
-    // Minutes the blocked app was used in any asked window, or 0 when another app is asked about.
-    private var minutesInBlockedApp = 0L
-    private val usageSource = UsageSource { packages, _, _ -> if (BLOCKED_APP in packages) minutesInBlockedApp else 0L }
+    // Minutes of blocked-app use reported for any asked window.
+    private val usage = RecordingAppsUsageStats()
 
     @Before
     fun setup() {
         dataStore = rule.dataStore
         val factory = ChallengeFactory((0..MAX_DIFFICULTY).map { level -> { LevelChallenge(level) } })
         val repository = MathChallengeRepository(dataStore, factory)
-        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, { now }, usageSource))
+        viewModel = rule.cleared(
+            ArithChallengeViewModel(dataStore, repository, { now }, MainSafeUsageStats(usage, Dispatchers.Unconfined)),
+        )
         runBlocking<Unit> {
             dataStore.edit {
                 it[BLOCK_INTERVAL_KEY] = BLOCK_INTERVAL
@@ -109,7 +112,7 @@ class ArithChallengeViewModelTest {
         runBlocking {
             setDifficulty(3)
             dataStore.setLastChallengeTime(NOW - 2 * (2 * BLOCK_INTERVAL) * ONE_MINUTE)
-            minutesInBlockedApp = 2L * (2 * BLOCK_INTERVAL)
+            usage.usedMinutes = 2L * (2 * BLOCK_INTERVAL)
 
             viewModel.decreaseDifficulty()
 
@@ -131,7 +134,7 @@ class ArithChallengeViewModelTest {
             withTimeout(5_000) { solved.await() }
 
             now = NOW + 2 * ONE_MINUTE
-            minutesInBlockedApp = 2
+            usage.usedMinutes = 2
             viewModel.generateChallenge()
 
             val challenge = withTimeout(5_000) { viewModel.challenge.first { it != null } }
