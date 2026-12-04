@@ -18,9 +18,13 @@ import app.plugbrain.android.challenges.factory.ChallengeFactory
 import app.plugbrain.android.challenges.halves.HalfOfEvenThreeDigitChallenge
 import app.plugbrain.android.challenges.halves.HalfOfEvenTwoDigitChallenge
 import app.plugbrain.android.challenges.missing.MissingAdditionChallenge
+import app.plugbrain.android.challenges.missing.MissingAdditionTwoDigitChallenge
 import app.plugbrain.android.challenges.missing.MissingDivisionChallenge
+import app.plugbrain.android.challenges.missing.MissingDivisionThreeDigitBySingleDigitChallenge
 import app.plugbrain.android.challenges.missing.MissingMultiplicationChallenge
+import app.plugbrain.android.challenges.missing.MissingMultiplicationSingleByTwoDigitChallenge
 import app.plugbrain.android.challenges.missing.MissingSubtractionChallenge
+import app.plugbrain.android.challenges.missing.MissingSubtractionTwoDigitChallenge
 import app.plugbrain.android.challenges.mixed.MixedProductMinusSingleDigitChallenge
 import app.plugbrain.android.challenges.mixed.MixedProductPlusSingleDigitChallenge
 import app.plugbrain.android.challenges.mixed.MixedSumInBracketsTimesSingleDigitChallenge
@@ -155,6 +159,10 @@ val challengesModule = module {
   factory { HalfOfEvenTwoDigitChallenge() } bind Challenge::class
   factory { DoubleOfTwoDigitChallenge() } bind Challenge::class
   factory { HalfOfEvenThreeDigitChallenge() } bind Challenge::class
+  factory { MissingAdditionTwoDigitChallenge() } bind Challenge::class
+  factory { MissingSubtractionTwoDigitChallenge() } bind Challenge::class
+  factory { MissingMultiplicationSingleByTwoDigitChallenge() } bind Challenge::class
+  factory { MissingDivisionThreeDigitBySingleDigitChallenge() } bind Challenge::class
   // New generated challenges will be added here, do not remove
 
   factory {
