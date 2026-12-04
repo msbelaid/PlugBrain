@@ -11,6 +11,6 @@ interface DivisionChallenge : TwoOperandsChallenge {
     get() = Operator.DIVISION
 
   override fun checkAnswer(response: Int): Boolean {
-    return (response * operand2 == operand1)
+    return response * operand2 == operand1
   }
 }
