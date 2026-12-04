@@ -1,9 +1,13 @@
 package app.plugbrain.android.challenges
 
 import app.plugbrain.android.challenges.missing.MissingAdditionChallenge
+import app.plugbrain.android.challenges.missing.MissingAdditionTwoDigitChallenge
 import app.plugbrain.android.challenges.missing.MissingDivisionChallenge
+import app.plugbrain.android.challenges.missing.MissingDivisionThreeDigitBySingleDigitChallenge
 import app.plugbrain.android.challenges.missing.MissingMultiplicationChallenge
+import app.plugbrain.android.challenges.missing.MissingMultiplicationSingleByTwoDigitChallenge
 import app.plugbrain.android.challenges.missing.MissingSubtractionChallenge
+import app.plugbrain.android.challenges.missing.MissingSubtractionTwoDigitChallenge
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,6 +23,10 @@ class MissingChallengeTest {
                     MissingSubtractionChallenge(),
                     MissingMultiplicationChallenge(),
                     MissingDivisionChallenge(),
+                    MissingAdditionTwoDigitChallenge(),
+                    MissingSubtractionTwoDigitChallenge(),
+                    MissingMultiplicationSingleByTwoDigitChallenge(),
+                    MissingDivisionThreeDigitBySingleDigitChallenge(),
                 )
             for (challenge in challenges) {
                 val equation = challenge.string()
@@ -169,6 +177,53 @@ class MissingChallengeTest {
                     )
                 }
             }
+        }
+    }
+
+    @Test
+    fun `test missing addition with two digit numbers`() {
+        repeat(1000) {
+            val challenge = MissingAdditionTwoDigitChallenge()
+            assertEquals(6, challenge.difficultyLevel)
+            assertTrue(challenge.operand1 in 10..99, "${challenge.operand1} is not in 10..99")
+            assertTrue(challenge.operand2 in 10..99, "${challenge.operand2} is not in 10..99")
+            assertTrue(challenge.result in 10..99, "${challenge.result} is not in 10..99")
+            assertEquals(challenge.operand1 + challenge.operand2, challenge.result)
+        }
+    }
+
+    @Test
+    fun `test missing subtraction with two digit numbers`() {
+        repeat(1000) {
+            val challenge = MissingSubtractionTwoDigitChallenge()
+            assertEquals(7, challenge.difficultyLevel)
+            assertTrue(challenge.operand1 in 10..99, "${challenge.operand1} is not in 10..99")
+            assertTrue(challenge.operand2 in 10..99, "${challenge.operand2} is not in 10..99")
+            assertTrue(challenge.result in 10..99, "${challenge.result} is not in 10..99")
+            assertEquals(challenge.operand1 - challenge.operand2, challenge.result)
+        }
+    }
+
+    @Test
+    fun `test missing multiplication, two digit by single digit`() {
+        repeat(1000) {
+            val challenge = MissingMultiplicationSingleByTwoDigitChallenge()
+            assertEquals(9, challenge.difficultyLevel)
+            assertTrue(challenge.operand1 in 10..99, "${challenge.operand1} is not in 10..99")
+            assertTrue(challenge.operand2 in 2..9, "${challenge.operand2} is not in 2..9")
+            assertEquals(challenge.operand1 * challenge.operand2, challenge.result)
+        }
+    }
+
+    @Test
+    fun `test missing division, three digit by two digit giving a single digit`() {
+        repeat(1000) {
+            val challenge = MissingDivisionThreeDigitBySingleDigitChallenge()
+            assertEquals(10, challenge.difficultyLevel)
+            assertTrue(challenge.operand1 in 100..999, "${challenge.operand1} is not in 100..999")
+            assertTrue(challenge.operand2 in 10..99, "${challenge.operand2} is not in 10..99")
+            assertTrue(challenge.result in 2..9, "${challenge.result} is not in 2..9")
+            assertEquals(challenge.operand2 * challenge.result, challenge.operand1, "Division should be exact")
         }
     }
 
