@@ -4,6 +4,8 @@ name: Store screenshots
 # commits them to fastlane/metadata/android/<locale>/images/phoneScreenshots (plain, for F-Droid and
 # IzzyOnDroid) and fastlane/play-images/<locale>/phoneScreenshots (framed with a caption, for Google Play). Runs on the branch picked in "Run workflow",
 # and on pushes to other branches that change the screenshot test, so they land with the PR.
+# Master can't take a direct push: "Update store screenshots" (store-screenshots-update.yml) keeps it
+# up to date through a PR instead.
 on:
   workflow_dispatch:
   push:
@@ -12,6 +14,7 @@ on:
     paths:
       - app/src/test/java/app/plugbrain/android/screenshots/StoreScreenshots.kt
       - app/src/test/java/app/plugbrain/android/screenshots/PlayCaption.kt
+      - .github/actions/render-store-screenshots/action.yml
       - .github/workflows/store-screenshots.yml
 
 permissions:
@@ -24,8 +27,8 @@ concurrency:
 jobs:
   render:
     name: Render store screenshots
-    # Only branches can take the screenshot commit, not tags.
-    if: github.ref_type == 'branch'
+    # Only branches can take the screenshot commit, not tags or master.
+    if: github.ref_type == 'branch' && github.ref_name != 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -38,34 +41,7 @@ jobs:
         uses: ./.github/actions/setup-gradle-build
 
       - name: Render screenshots
-        env:
-          STORE_SCREENSHOTS: 'true'
-        run: ./gradlew :app:recordPaparazziDebug --tests 'app.plugbrain.android.screenshots.StoreScreenshots'
-
-      # Paparazzi names each snapshot ..._StoreScreenshots_<test>_<locale folder, lowercased>_<n>.png,
-      # and the Google Play ones ..._<locale folder, lowercased>_play<n>.png.
-      - name: Move screenshots into fastlane
-        run: |
-          snapshots=app/src/test/snapshots/images
-          for folder in en-US ar de-DE es-ES fa fr-FR hi ja nb-NO nl-NL pt-BR ru-RU zh-CN; do
-            target=fastlane/metadata/android/$folder/images/phoneScreenshots
-            rm -rf "$target"
-            mkdir -p "$target"
-            for file in "$snapshots"/*_StoreScreenshots_*_"${folder,,}"_[0-9].png; do
-              number=${file##*_}
-              mv "$file" "$target/$number"
-            done
-            play=fastlane/play-images/$folder/phoneScreenshots
-            rm -rf "$play"
-            mkdir -p "$play"
-            for file in "$snapshots"/*_StoreScreenshots_*_"${folder,,}"_play[0-9].png; do
-              number=${file##*_play}
-              mv "$file" "$play/$number"
-            done
-          done
-          # Only the fastlane copies are kept.
-          git checkout -- app/src/test/snapshots
-          git clean -fdq app/src/test/snapshots
+        uses: ./.github/actions/render-store-screenshots
 
       - name: Commit and push screenshots
         # The branch name goes through an environment variable, never straight into the script.
