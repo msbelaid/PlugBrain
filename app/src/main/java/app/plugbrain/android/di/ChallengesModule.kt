@@ -13,6 +13,8 @@ import app.plugbrain.android.challenges.addition.AdditionUnderFiveChallenge
 import app.plugbrain.android.challenges.addition.AdditionUnderTenChallenge
 import app.plugbrain.android.challenges.average.AverageOfThreeTwoDigitNumbersChallenge
 import app.plugbrain.android.challenges.average.AverageOfTwoTwoDigitNumbersChallenge
+import app.plugbrain.android.challenges.division.DivisionThreeDigitBySingleDigitChallenge
+import app.plugbrain.android.challenges.division.DivisionTwoDigitBySingleDigitChallenge
 import app.plugbrain.android.challenges.doubles.DoubleOfTwoDigitChallenge
 import app.plugbrain.android.challenges.factory.ChallengeFactory
 import app.plugbrain.android.challenges.halves.HalfOfEvenThreeDigitChallenge
@@ -155,6 +157,8 @@ val challengesModule = module {
   factory { HalfOfEvenTwoDigitChallenge() } bind Challenge::class
   factory { DoubleOfTwoDigitChallenge() } bind Challenge::class
   factory { HalfOfEvenThreeDigitChallenge() } bind Challenge::class
+  factory { DivisionTwoDigitBySingleDigitChallenge() } bind Challenge::class
+  factory { DivisionThreeDigitBySingleDigitChallenge() } bind Challenge::class
   // New generated challenges will be added here, do not remove
 
   factory {
