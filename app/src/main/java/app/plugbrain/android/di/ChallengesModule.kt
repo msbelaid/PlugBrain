@@ -52,6 +52,13 @@ import app.plugbrain.android.challenges.percentage.PercentageFifteenOfMultipleOf
 import app.plugbrain.android.challenges.percentage.PercentageQuarterOfMultipleOfFourChallenge
 import app.plugbrain.android.challenges.percentage.PercentageTenOrFiftyOfMultipleOfTenChallenge
 import app.plugbrain.android.challenges.percentage.PercentageTwentyOrFiveOfMultipleOfTwentyChallenge
+import app.plugbrain.android.challenges.sequence.CountByOneChallenge
+import app.plugbrain.android.challenges.sequence.CountByThreeToNineChallenge
+import app.plugbrain.android.challenges.sequence.CountByTwoFiveOrTenChallenge
+import app.plugbrain.android.challenges.sequence.CountDownBySingleDigitChallenge
+import app.plugbrain.android.challenges.sequence.DoublingOrTriplingChallenge
+import app.plugbrain.android.challenges.sequence.SquareNumbersChallenge
+import app.plugbrain.android.challenges.sequence.SumOfPreviousTwoChallenge
 import app.plugbrain.android.challenges.square.SquareChallengeEasyTwoThroughFive
 import app.plugbrain.android.challenges.square.SquareChallengeEndingInFiveFifteenThroughNinetyFive
 import app.plugbrain.android.challenges.square.SquareChallengeFiftyOneThroughNinetyNine
@@ -159,6 +166,13 @@ val challengesModule = module {
   factory { HalfOfEvenThreeDigitChallenge() } bind Challenge::class
   factory { DivisionTwoDigitBySingleDigitChallenge() } bind Challenge::class
   factory { DivisionThreeDigitBySingleDigitChallenge() } bind Challenge::class
+  factory { CountByOneChallenge() } bind Challenge::class
+  factory { CountByTwoFiveOrTenChallenge() } bind Challenge::class
+  factory { CountByThreeToNineChallenge() } bind Challenge::class
+  factory { CountDownBySingleDigitChallenge() } bind Challenge::class
+  factory { DoublingOrTriplingChallenge() } bind Challenge::class
+  factory { SquareNumbersChallenge() } bind Challenge::class
+  factory { SumOfPreviousTwoChallenge() } bind Challenge::class
   // New generated challenges will be added here, do not remove
 
   factory {

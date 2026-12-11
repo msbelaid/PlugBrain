@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.koin.core.context.GlobalContext
+import kotlin.math.sqrt
 
 /** The system Settings app plays the distracting app: it's on every emulator and stays open. */
 const val DISTRACTING_APP = "com.android.settings"
@@ -51,8 +52,9 @@ private const val RELAUNCH_EVERY = 3_000L
 // Longer than MathLockService's 700 ms recheck, plus Settings finishing its start-up.
 private const val CHALLENGE_SETTLE = 1_500L
 
-// Every challenge text: "3 + 1", "3 + ? = 4", "3 + 1 = ?", "4² = ?", "√49 = ?" or "(46 + 72) ÷ 2".
-private val CHALLENGE_TEXT = Regex("""\S+ [-+x/] \S+(?: [-+x/] \S+)*(?: = \S+)?|\d+² = \?|√\d+ = \?|\(\d+(?: \+ \d+)+\) (?:÷|x) \d+""")
+// Every challenge text: "3 + 1", "3 + ? = 4", "3 + 1 = ?", "4² = ?", "√49 = ?", "(46 + 72) ÷ 2" or "4, 5, 6, ?".
+private val CHALLENGE_TEXT =
+    Regex("""\S+ [-+x/] \S+(?: [-+x/] \S+)*(?: = \S+)?|\d+² = \?|√\d+ = \?|\(\d+(?: \+ \d+)+\) (?:÷|x) \d+|\d+(?:, \d+)+, \?""")
 
 /**
  * Sets up PlugBrain as after onboarding, opens the distracting app and solves challenges, for the
@@ -266,13 +268,15 @@ class BlockingTestDriver(private val composeRule: ComposeTestRule) {
         }
 
     private fun hasChallengeText() =
-        SemanticsMatcher("shows a challenge like \"3 + 1\", \"4² = ?\", \"√49 = ?\" or \"(46 + 72) ÷ 2\"") { node ->
+        SemanticsMatcher("shows a challenge like \"3 + 1\", \"4² = ?\", \"√49 = ?\", \"(46 + 72) ÷ 2\" or \"4, 5, 6, ?\"") { node ->
             node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { CHALLENGE_TEXT.matches(it.text) }
         }
 
     /** Works out the answer from the text, for every kind of challenge the levels can give. */
     private fun answer(challenge: String): Int =
-        if (challenge.startsWith("(")) {
+        if (challenge.endsWith(", ?")) {
+            answerSequence(challenge.removeSuffix(", ?").split(", ").map { it.toInt() })
+        } else if (challenge.startsWith("(")) {
             val numbers = challenge.removePrefix("(").substringBefore(")").split(" + ").map { it.toInt() }
             val (operator, operand) = challenge.substringAfter(") ").split(" ")
             when (operator) {
@@ -286,6 +290,27 @@ class BlockingTestDriver(private val composeRule: ComposeTestRule) {
         } else {
             answerEquation(challenge)
         }
+
+    /**
+     * The next term of a sequence: counting, doubling or tripling, consecutive squares, or the sum
+     * of the two terms before.
+     */
+    private fun answerSequence(terms: List<Int>): Int {
+        val differences = terms.zipWithNext { a, b -> b - a }
+        val ratios = terms.zipWithNext { a, b -> if (a != 0 && b % a == 0) b / a else null }
+        val factor = ratios.distinct().singleOrNull()
+        val roots = terms.map { sqrt(it.toDouble()).toInt() }
+        return when {
+            differences.distinct().size == 1 -> terms.last() + differences.first()
+            factor != null -> terms.last() * factor
+            roots.zipWithNext().all { (a, b) -> b - a == 1 } &&
+                terms.zip(roots).all { (term, root) -> root * root == term } -> {
+                val nextRoot = roots.last() + 1
+                nextRoot * nextRoot
+            }
+            else -> terms.takeLast(2).sum()
+        }
+    }
 
     /** "a op b", "? op b = r", "n² = ?" and "√n = ?", the shapes without the average. */
     private fun answerEquation(challenge: String): Int {
