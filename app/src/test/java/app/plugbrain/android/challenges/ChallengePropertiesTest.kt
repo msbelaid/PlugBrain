@@ -8,6 +8,7 @@ import app.plugbrain.android.challenges.mixed.MixedSumInBracketsTimesSingleDigit
 import app.plugbrain.android.challenges.mixed.MixedSumInBracketsTimesTwoDigitChallenge
 import app.plugbrain.android.challenges.mixed.MixedTwoProductsAddedChallenge
 import app.plugbrain.android.challenges.percentage.PercentageChallenge
+import app.plugbrain.android.challenges.sequence.SequenceChallenge
 import app.plugbrain.android.challenges.square.SquareChallenge
 import app.plugbrain.android.challenges.square.SquareRootChallenge
 import app.plugbrain.android.challenges.threenumbers.ThreeNumbersChallenge
@@ -139,6 +140,7 @@ class ChallengePropertiesTest {
                 challenge.numbers.drop(1).zip(challenge.operators).fold(challenge.numbers.first()) { total, (number, operator) ->
                     compute(total, operator, number)
                 }
+            is SequenceChallenge -> challenge.answer
             else ->
                 expectedMixedAnswer(challenge) ?: error("No expected answer for ${challenge::class.simpleName}")
         }
