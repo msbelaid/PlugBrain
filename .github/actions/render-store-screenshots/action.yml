@@ -1,0 +1,41 @@
+name: Render store screenshots
+description: >-
+  Renders StoreScreenshots for every store language and moves the images into fastlane
+  (metadata/android/<locale>/images/phoneScreenshots and play-images/<locale>/phoneScreenshots).
+  Leaves the changes uncommitted. Run actions/checkout and setup-gradle-build first.
+
+runs:
+  using: composite
+  steps:
+    - name: Render screenshots
+      shell: bash
+      env:
+        STORE_SCREENSHOTS: 'true'
+      run: ./gradlew :app:recordPaparazziDebug --tests 'app.plugbrain.android.screenshots.StoreScreenshots'
+
+    # Paparazzi names each snapshot ..._StoreScreenshots_<test>_<locale folder, lowercased>_<n>.png,
+    # and the Google Play ones ..._<locale folder, lowercased>_play<n>.png.
+    # Adding a language: add it to storeLocales in StoreScreenshots and to this list.
+    - name: Move screenshots into fastlane
+      shell: bash
+      run: |
+        snapshots=app/src/test/snapshots/images
+        for folder in en-US ar de-DE es-ES fa fr-FR hi ja nb-NO nl-NL pt-BR ru-RU zh-CN; do
+          target=fastlane/metadata/android/$folder/images/phoneScreenshots
+          rm -rf "$target"
+          mkdir -p "$target"
+          for file in "$snapshots"/*_StoreScreenshots_*_"${folder,,}"_[0-9].png; do
+            number=${file##*_}
+            mv "$file" "$target/$number"
+          done
+          play=fastlane/play-images/$folder/phoneScreenshots
+          rm -rf "$play"
+          mkdir -p "$play"
+          for file in "$snapshots"/*_StoreScreenshots_*_"${folder,,}"_play[0-9].png; do
+            number=${file##*_play}
+            mv "$file" "$play/$number"
+          done
+        done
+        # Only the fastlane copies are kept.
+        git checkout -- app/src/test/snapshots
+        git clean -fdq app/src/test/snapshots

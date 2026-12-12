@@ -1,0 +1,132 @@
+name: Update store screenshots
+
+# Keeps the store screenshots on master in step with the app. Renders them on master (every Monday,
+# after merges that can change the screens, or "Run workflow") and, when they differ from the
+# committed ones, commits them to the branch msbelaid/store-screenshots-update and opens a PR
+# "Update store screenshots" with before/after images. Nothing happens when they already match.
+#
+# That branch belongs to this workflow: every run rebuilds it from master and force-pushes it, and
+# updates the open PR instead of opening another one. When master is up to date again (the PR was
+# merged, or another PR brought the same images), a still-open PR is closed.
+#
+# PRs and pushes made with the default GITHUB_TOKEN don't start other workflows, so the PR would get
+# no CI. When the secret STORE_SCREENSHOTS_TOKEN is set (a fine-grained token for this repository
+# only, with Contents and Pull requests: read and write), it is used instead and CI runs as for any
+# PR. Without it the PR still opens; closing and reopening it starts CI.
+on:
+  workflow_dispatch:
+  # Mondays 05:00 UTC, after the weekly CI run.
+  schedule:
+    - cron: '0 5 * * 1'
+  push:
+    branches:
+      - master
+    # What the screenshots show: screens, strings, design system, challenges, dependencies.
+    paths:
+      - app/src/main/**
+      - designsystem/src/main/**
+      - challenges/src/main/**
+      - gradle/libs.versions.toml
+      - app/src/test/java/app/plugbrain/android/screenshots/StoreScreenshots.kt
+      - app/src/test/java/app/plugbrain/android/screenshots/PlayCaption.kt
+      - .github/actions/render-store-screenshots/action.yml
+      - .github/workflows/store-screenshots-update.yml
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: store-screenshots-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Update store screenshots
+    if: github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          token: ${{ secrets.STORE_SCREENSHOTS_TOKEN || github.token }}
+
+      - name: Set up JDK and Gradle
+        uses: ./.github/actions/setup-gradle-build
+
+      - name: Render screenshots
+        uses: ./.github/actions/render-store-screenshots
+
+      - name: Open or update the PR
+        env:
+          GH_TOKEN: ${{ secrets.STORE_SCREENSHOTS_TOKEN || github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          UPDATE_BRANCH: msbelaid/store-screenshots-update
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          pr=$(gh api "repos/$REPO/pulls?state=open&base=master&head=$OWNER:$UPDATE_BRANCH" --jq '.[0].number // empty')
+
+          git add --all fastlane/metadata/android fastlane/play-images
+          if git diff --cached --quiet; then
+            echo "Screenshots are up to date."
+            if [ -n "$pr" ]; then
+              gh api "repos/$REPO/issues/$pr/comments" -f body="The store screenshots on master match the app again, so this PR is no longer needed. ([run]($RUN_URL))" > /dev/null
+              gh api -X PATCH "repos/$REPO/pulls/$pr" -f state=closed > /dev/null
+              git push origin --delete "$UPDATE_BRANCH" || true
+              echo "Closed #$pr."
+            fi
+            exit 0
+          fi
+
+          changes=$(git diff --cached --name-status)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "chore: update store screenshots"
+          git push --force origin "HEAD:refs/heads/$UPDATE_BRANCH"
+          before=$(git rev-parse HEAD~1)
+          after=$(git rev-parse HEAD)
+          raw="https://raw.githubusercontent.com/$REPO"
+
+          # Before/after table. Images are linked by commit, so they stay right after later runs.
+          # GitHub caps the body at 65536 characters, so at most 60 rows.
+          count=$(printf '%s\n' "$changes" | wc -l)
+          {
+            echo "The store screenshots on master no longer match the app, so this PR updates them ($count files)."
+            echo
+            echo "Opened by the [Update store screenshots]($RUN_URL) workflow from master at ${before:0:7}. It updates this PR on later runs (force-pushing the branch) and closes it once master is up to date, so don't push to this branch."
+            echo
+            echo "## Screenshots"
+            echo
+            echo "| File | Before | After |"
+            echo "| --- | --- | --- |"
+            printf '%s\n' "$changes" | head -n 60 | while IFS=$'\t' read -r status path; do
+              old="<img src=\"$raw/$before/$path\" width=\"180\">"
+              new="<img src=\"$raw/$after/$path\" width=\"180\">"
+              case "$status" in
+                A) old="new" ;;
+                D) new="removed" ;;
+              esac
+              echo "| \`${path#fastlane/}\` | $old | $new |"
+            done
+            if [ "$count" -gt 60 ]; then
+              echo
+              echo "And $((count - 60)) more in Files changed."
+            fi
+          } > body.md
+
+          title="Update store screenshots"
+          if [ -n "$pr" ]; then
+            jq -n --arg title "$title" --rawfile body body.md '{title: $title, body: $body}' \
+              | gh api -X PATCH "repos/$REPO/pulls/$pr" --input - > /dev/null
+            echo "Updated #$pr."
+          else
+            pr=$(jq -n --arg title "$title" --arg head "$UPDATE_BRANCH" --rawfile body body.md \
+                '{title: $title, head: $head, base: "master", body: $body}' \
+              | gh api "repos/$REPO/pulls" --input - --jq '.number')
+            gh api "repos/$REPO/issues/$pr/labels" -f 'labels[]=chore' -f 'labels[]=play-store' > /dev/null || true
+            echo "Opened #$pr."
+          fi
+          echo "PR: https://github.com/$REPO/pull/$pr" >> "$GITHUB_STEP_SUMMARY"
